@@ -1,0 +1,36 @@
+services:
+  taskpilot:
+    build:
+      context: .
+      target: runtime
+    ports:
+      - "127.0.0.1:${TASKPILOT_PORT:-8011}:8000"
+    environment:
+      TASKPILOT_DB_PATH: /data/taskpilot-v2.db
+      TASKPILOT_PROVIDER: ${TASKPILOT_PROVIDER:-demo}
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://host.docker.internal:11434/v1}
+      LLM_MODEL: ${LLM_MODEL:-qwen2.5:3b}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      TASKPILOT_GUEST_LLM: ${TASKPILOT_GUEST_LLM:-0}
+      TASKPILOT_LLM_DAILY_LIMIT: ${TASKPILOT_LLM_DAILY_LIMIT:-30}
+      TASKPILOT_LLM_TIMEOUT: ${TASKPILOT_LLM_TIMEOUT:-45}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - taskpilot_data:/data
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 8s
+      timeout: 5s
+      retries: 15
+      start_period: 15s
+    restart: unless-stopped
+  test:
+    profiles: ["test"]
+    build:
+      context: .
+      target: test
+    environment:
+      TASKPILOT_PROVIDER: demo
+volumes:
+  taskpilot_data:

@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: taskpilot-ai
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: TASKPILOT_PROVIDER
+        value: demo
+      - key: TASKPILOT_DB_PATH
+        value: /tmp/taskpilot-v2.db
+      - key: TASKPILOT_SECURE_COOKIES
+        value: "1"
+      - key: TASKPILOT_GUEST_LLM
+        value: "0"
+      - key: TASKPILOT_LLM_DAILY_LIMIT
+        value: "15"
