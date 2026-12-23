@@ -1,0 +1,43 @@
+from playwright.sync_api import sync_playwright
+import sys
+from pathlib import Path
+base=sys.argv[1] if len(sys.argv)>1 else "http://127.0.0.1:8011"
+Path(".artifacts").mkdir(exist_ok=True)
+with sync_playwright() as p:
+ b=p.chromium.launch(headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
+ page=b.new_page(viewport={"width":1440,"height":1000})
+ errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
+ page.goto(base+"/")
+ page.wait_for_function("!document.querySelector('#run').disabled")
+ page.screenshot(path=".artifacts/dashboard.png",full_page=True)
+ page.get_by_role("button",name="Project proposal",exact=True).click()
+ page.get_by_role("button",name="Run workflow").click()
+ page.locator("#approval-panel").wait_for(state="visible",timeout=20000)
+ page.screenshot(path=".artifacts/approval.png",full_page=True)
+ page.get_by_role("button",name="Approve & continue").click()
+ page.locator("#result-panel").wait_for(state="visible",timeout=20000)
+ assert "Success criteria" in page.locator("#result").inner_text()
+ assert page.locator("#revisions").inner_text()=="1 / 2"
+ page.screenshot(path=".artifacts/result.png",full_page=True)
+ page.locator('[data-view="memory"]').click()
+ page.locator("#memory-text").fill("SQL study preference: 25 minutes per day")
+ page.get_by_role("button",name="Save memory").click()
+ page.get_by_text("Preference saved.").wait_for()
+ page.locator('[data-view="work"]').click()
+ page.get_by_role("button",name="New run").click()
+ page.locator("#goal").fill("Save note: demo approved note")
+ page.locator("#approval").uncheck()
+ page.get_by_role("button",name="Run workflow").click()
+ page.locator("#approval-panel").wait_for(state="visible")
+ page.get_by_role("button",name="Approve & continue").click()
+ page.locator("#result-panel").wait_for(state="visible")
+ page.locator('[data-view="analytics"]').click()
+ page.get_by_text("demo approved note",exact=True).wait_for(timeout=10000)
+ page.screenshot(path=".artifacts/analytics.png",full_page=True)
+ assert not errors,errors
+ mobile=b.new_page(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
+ mobile.goto(base+"/")
+ mobile.screenshot(path=".artifacts/mobile.png",full_page=True)
+ assert mobile.evaluate("document.documentElement.scrollWidth<=window.innerWidth"),mobile.evaluate("document.documentElement.scrollWidth")
+ print("Browser smoke passed: approval, real revision, memory, local note, analytics, no JS errors, mobile no overflow")
+ b.close()
