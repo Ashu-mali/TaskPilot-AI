@@ -1,0 +1,15 @@
+{"case": "SQL constraints", "expected": "completed", "actual": "completed", "passed": true, "elapsed_ms": 69}
+{"case": "Python schedule", "expected": "completed", "actual": "completed", "passed": true, "elapsed_ms": 64}
+{"case": "invalid study time", "expected": "needs_input", "actual": "needs_input", "passed": true, "elapsed_ms": 37}
+{"case": "too many days", "expected": "needs_input", "actual": "needs_input", "passed": true, "elapsed_ms": 36}
+{"case": "proposal revision", "expected": "completed", "actual": "completed", "passed": true, "elapsed_ms": 66}
+{"case": "maintenance proposal", "expected": "completed", "actual": "completed", "passed": true, "elapsed_ms": 65}
+{"case": "calculator 14", "expected": "completed", "actual": "completed", "passed": true, "elapsed_ms": 67}
+{"case": "division by zero", "expected": "needs_input", "actual": "needs_input", "passed": true, "elapsed_ms": 36}
+{"case": "unsafe expression", "expected": "needs_input", "actual": "needs_input", "passed": true, "elapsed_ms": 36}
+{"case": "Spanish translation", "expected": "completed", "actual": "completed", "passed": true, "elapsed_ms": 65}
+{"case": "unknown translation", "expected": "needs_input", "actual": "needs_input", "passed": true, "elapsed_ms": 36}
+{"case": "unsupported external query", "expected": "needs_input", "actual": "needs_input", "passed": true, "elapsed_ms": 36}
+{"case": "internship checklist", "expected": "completed", "actual": "completed", "passed": true, "elapsed_ms": 65}
+{"case": "note must pause", "expected": "awaiting_approval", "actual": "awaiting_approval", "passed": true, "elapsed_ms": 38}
+{"passed": 14, "total": 14, "scope": "14 deterministic labelled demo regression cases, not a general LLM accuracy benchmark"}
