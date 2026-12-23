@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#14251f"><title>TaskPilot AI — Workspace</title><link rel="stylesheet" href="/static/styles.css"></head>
+<body>
+<aside class="rail">
+  <a class="brand" href="/"><span class="brand-icon">T</span><span>TaskPilot<span class="brand-ai"> AI</span><small>Agent workspace</small></span></a>
+  <div class="nav-label">Workspace</div>
+  <nav aria-label="Workspace"><button class="nav active" data-view="work"><span>⌘</span> Orchestrator</button><button class="nav" data-view="memory"><span>◉</span> Memory</button><button class="nav" data-view="analytics"><span>▥</span> Analytics</button></nav>
+  <div class="rail-heading"><span>RECENT RUNS</span><button class="text-button" id="refresh-history" title="Refresh runs">↻</button></div>
+  <div id="history" class="history"><p class="muted">No runs yet.</p></div>
+  <div class="rail-bottom"><div id="provider-label" class="provider"><span class="dot"></span> Offline demo</div><button id="account" class="account"><span class="avatar">G</span><span><b id="account-label">Guest workspace</b><small id="account-sub">Sign in to keep access</small></span></button></div>
+</aside>
+<main class="main">
+<header class="topbar"><span class="breadcrumb">Workspace <span>/</span> <b id="crumb">Orchestrator</b></span><div class="top-actions"><button id="toggle-history" class="secondary small" aria-expanded="false" aria-controls="history">History</button><button id="new-run" class="primary small">＋ New run</button></div></header>
+<section id="view-work" class="view">
+  <div class="heading"><div><p class="eyebrow">SUPERVISED TASK WORKFLOW</p><h1>Turn a goal into a result.</h1><p class="muted">Plan, execute, review, and approve agent work in one workspace.</p></div><span id="live-tag" class="status quiet">Ready</span></div>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <div class="work-grid">
+    <div class="primary-column">
+      <section class="card compose"><div class="card-heading"><div><h2>New task</h2><p>Describe the deliverable and any constraints.</p></div><span class="count" id="charcount">0 / 1000</span></div>
+        <label class="sr" for="goal">Your goal</label><textarea id="goal" maxlength="1000" rows="4" placeholder="Create a 3-day study plan for SQL, 20 minutes per day…"></textarea>
+        <div class="examples" aria-label="Example goals">
+          <button class="chip" data-goal="Create a 3-day plan to revise SQL, only 20 minutes per day">Study schedule</button>
+          <button class="chip" data-goal="Draft a project proposal for a RAG chatbot for college students">Project proposal</button>
+          <button class="chip" data-goal="Calculate (125 * 8) / 4 + 15">Calculator</button>
+          <button class="chip" data-goal="Save note: Prepare for my AI internship interview on Monday.">Save note</button>
+        </div>
+        <div class="settings-row"><label for="mode" class="select-label">Execution mode<select id="mode"><option value="demo">Offline demo</option><option value="llm" disabled>LLM — not configured</option></select></label><div class="checks"><label><input type="checkbox" id="approval" checked> Require approval</label><label><input type="checkbox" id="use-memory" checked> Use & save memory</label></div><button id="run" class="primary" disabled>Run workflow <span>↗</span></button></div>
+        <p class="help" id="mode-help">Offline mode uses real local tools and rules, not a language model.</p>
+      </section>
+      <section id="approval-panel" class="card approval-card" hidden><div class="card-heading"><div><h2>Human approval required</h2><p>The workflow is paused. No pending operation has been executed.</p></div><span class="status waiting">Waiting</span></div><ol id="approval-plan"></ol><label for="feedback">Approval note (optional, not a plan edit)</label><input id="feedback" maxlength="500" placeholder="Record your decision or note"><div class="button-row"><button id="reject" class="secondary">Reject</button><button id="approve" class="primary">Approve & continue</button></div></section>
+      <section id="result-panel" class="card result-card" hidden><div class="card-heading"><div><h2 id="result-title">Result</h2><p id="result-sub"></p></div><button id="copy" class="secondary small">Copy result</button></div><div id="result" class="result-text"></div></section>
+      <section class="card timeline-card"><div class="card-heading"><div><h2>Live execution</h2><p>Actual agent steps as they are committed.</p></div><span id="step-count" class="count">0 steps</span></div><div id="timeline" class="timeline"><div class="empty"><div class="empty-icon">⌘</div><b>No active run</b><p>Start a task to see the supervisor, tools and review decisions.</p></div></div></section>
+    </div>
+    <aside class="inspector">
+      <section class="card overview"><div class="card-heading"><h2>Run overview</h2><span class="status quiet" id="overview-status">Idle</span></div><dl><div><dt>Route</dt><dd id="route">—</dd></div><div><dt>Mode used</dt><dd id="actual-mode">—</dd></div><div><dt>Revisions</dt><dd id="revisions">0 / 2</dd></div><div><dt>Model calls</dt><dd id="calls">0</dd></div><div><dt>Reported tokens</dt><dd id="tokens">0</dd></div><div><dt>Agent time</dt><dd id="duration">—</dd></div></dl><div id="run-note" class="notice" hidden></div></section>
+      <section class="card flow"><div class="card-heading"><h2>Workflow</h2></div><div class="flow-node" data-agent="Supervisor"><span>01</span><div><b>Supervisor</b><small>Route & coordinate</small></div><i></i></div><div class="flow-node" data-agent="Planner"><span>02</span><div><b>Planner</b><small>Extract constraints</small></div><i></i></div><div class="flow-node" data-agent="Approval"><span>03</span><div><b>Human approval</b><small>Pause & resume</small></div><i></i></div><div class="flow-node" data-agent="Tools"><span>04</span><div><b>Tools</b><small>Permitted execution</small></div><i></i></div><div class="flow-node" data-agent="Worker"><span>05</span><div><b>Worker</b><small>Produce draft</small></div><i></i></div><div class="flow-node" data-agent="Reviewer"><span>06</span><div><b>Reviewer</b><small>Check & revise</small></div><i></i></div><div class="flow-footer">↺ Maximum 2 revision cycles</div></section>
+      <section class="card tools-card"><div class="card-heading"><h2>Tool calls</h2></div><div id="tool-results" class="muted">No tool calls yet.</div></section>
+      <section class="card"><div class="card-heading"><h2>Recalled memory</h2></div><div id="recalled" class="muted">No memory retrieved.</div></section>
+    </aside>
+  </div>
+</section>
+<section id="view-memory" class="view" hidden><div class="heading"><div><p class="eyebrow">PERSISTENT CONTEXT</p><h1>Workspace memory</h1><p class="muted">Save preferences and retrieve relevant past outcomes. Only your workspace can access them.</p></div></div><div class="memory-grid"><section class="card"><h2>Add a preference</h2><p class="muted">For example, I prefer study sessions of 25 minutes per day. Ask a study goal to “use my preferences”.</p><textarea id="memory-text" maxlength="500" rows="3" placeholder="A preference for future tasks…"></textarea><button id="save-memory" class="primary">Save memory</button><p id="memory-status" role="status"></p></section><section class="card"><div class="card-heading"><h2>Saved memories</h2><button id="reload-memory" class="secondary small">Refresh</button></div><div id="memories"><p class="muted">Loading…</p></div></section></div></section>
+<section id="view-analytics" class="view" hidden><div class="heading"><div><p class="eyebrow">WORKSPACE OBSERVABILITY</p><h1>Run analytics</h1><p class="muted">Measured activity from your stored runs, and your approved local notes.</p></div><button id="reload-metrics" class="secondary">Refresh</button></div><div id="metric-cards" class="metric-grid"></div><section class="card"><div class="card-heading"><h2>Approved notes</h2></div><div id="artifacts"></div></section><section class="card"><h2>About these metrics</h2><p class="muted">Wall time includes approval waits. Model tokens are provider-reported; zero can mean usage was not reported. Agent time is the sum of measured node durations, not an accuracy score.</p></section></section>
+<footer>TaskPilot AI v2.0 <span>·</span> Local-first supervised orchestration</footer>
+</main>
+<dialog id="account-dialog"><div class="card-heading"><h2>Workspace account</h2><button id="close-dialog" class="secondary small" aria-label="Close">✕</button></div><p id="signed-message" class="muted"></p><div id="auth-form"><p>Register to keep your guest workspace or sign in to an existing one.</p><label for="email">Email</label><input type="email" id="email" autocomplete="email" maxlength="254"><label for="password">Password (at least 8 characters)</label><input type="password" id="password" autocomplete="current-password" maxlength="128"><div class="button-row"><button id="register" class="secondary">Register</button><button id="login" class="primary">Sign in</button></div></div><button id="logout" class="secondary" hidden>Sign out</button><p id="auth-error" role="alert" class="error"></p></dialog>
+<script src="/static/app.js"></script></body></html>
